@@ -16,16 +16,8 @@ https://github.com/atulkamble/ec2-sonarqube
 // sonarqube project 
 
 1. login to sonarqube server 
-2. install sonar-scanner cli as well in server
-
-cd /opt
-sudo wget https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-8.1.0.6389.zip
-sudo unzip sonar-scanner-cli-8.1.0.6389.zip
-sudo mv sonar-scanner-8.1.0.6389/ sonar-scanner
-echo 'export PATH=$PATH:/opt/sonar-scanner/bin' | sudo tee /etc/profile.d/sonar-scanner.sh 
-source /etc/profile.d/sonar-scanner.sh
-sonar-scanner -h
-sonar-scanner -v
+2. Install `pysonar` on the Jenkins agent and make sure it is available on
+   the agent's `PATH`.
 
 3. create project sonarqube-basic-project 
 4. Create a SonarQube token and store it as a Jenkins Secret text credential.
@@ -37,14 +29,15 @@ git clone https://github.com/atulkamble/sonarqube-basic-project
 cd sonarqube-basic-project
 git checkout test 
 
-6. scan code via following command 
+6. To scan manually, run:
 
-sonar-scanner \
-  -Dsonar.projectKey=sonarqube-basic-project \
-  -Dsonar.sources=. \
-  -Dsonar.host.url=http://3.81.167.42:9000
+pysonar \
+  --sonar-host-url=http://54.196.206.14:9000 \
+  --sonar-token="$SONAR_TOKEN" \
+  --sonar-project-key=basic-python-project
 
-# Provide SONAR_TOKEN through a secure environment or secret manager.
+Set `SONAR_TOKEN` through a secure environment or secret manager; do not put
+the token directly in the command or repository.
 
 7. // run pipeline with github
 
@@ -53,42 +46,16 @@ https://github.com/atulkamble/sonarqube-basic-project
 
 8. // Pipeline Run and add following settings
 
-Manage Jenkins → Tools → SonarQube Scanner installations
-Name: mySonar
-☑ Install automatically
-
-Then separately configure the SonarQube server connection:
-Manage Jenkins → System → SonarQube installations
-
-Name: mySonar
-Server URL: http://3.82.58.85:9000
-Server authentication token: select the Jenkins credential
-
-Add Credentials → Select a type of credential
+Manage Jenkins → Credentials → Add Credentials
 
 Kind:        Secret text
-Scope:       Global
 Secret:      SonarQube token (enter securely; do not commit)
 ID:          sonar-token
-Description: SonarQube Authentication Token
-
-
-def scannerHome = tool 'mySonar'
-
-withSonarQubeEnv('mySonar') {
-    sh """
-        ${scannerHome}/bin/sonar-scanner \
-        -Dsonar.projectKey=sonarqube-basic-project \
-        -Dsonar.sources=.
-    """
-}
-
 
 
 ```
 
-The scanner tool (`Manage Jenkins → Tools`) and SonarQube server
-(`Manage Jenkins → System`) are separate installations. The Jenkinsfile uses
-`mySonar` for both, and each name must match its corresponding Jenkins entry
-exactly.
+Install the Jenkins Credentials Binding plugin and ensure `pysonar` is
+available on the Jenkins agent. The pipeline reads the token from the
+`sonar-token` Jenkins credential; do not commit or print it.
 

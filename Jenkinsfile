@@ -45,20 +45,14 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                script {
-                    def scannerHome = tool 'mySonar'
-
-                    withSonarQubeEnv('mySonar') {
-                        sh """
-                            ${scannerHome}/bin/sonar-scanner \
-                            -Dsonar.projectKey=basic-python-project \
-                            -Dsonar.projectName="Python Basic Project" \
-                            -Dsonar.projectVersion=1.0 \
-                            -Dsonar.sources=. \
-                            -Dsonar.python.coverage.reportPaths=coverage.xml \
-                            -Dsonar.sourceEncoding=UTF-8
-                        """
-                    }
+                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                    sh '''
+                        set +x
+                        pysonar \
+                          --sonar-host-url=http://54.196.206.14:9000 \
+                          --sonar-token="$SONAR_TOKEN" \
+                          --sonar-project-key=basic-python-project
+                    '''
                 }
             }
         }
