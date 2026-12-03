@@ -51,7 +51,7 @@ pipeline {
                     withSonarQubeEnv('MySonar') {
                         sh """
                             ${scannerHome}/bin/sonar-scanner \
-                            -Dsonar.projectKey=sonarqube-basic-project \
+                            -Dsonar.projectKey=basic-python-project \
                             -Dsonar.projectName="Python Basic Project" \
                             -Dsonar.projectVersion=1.0 \
                             -Dsonar.sources=. \
