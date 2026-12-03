@@ -48,7 +48,7 @@ pipeline {
                 script {
                     def scannerHome = tool 'mySonar'
 
-                    withSonarQubeEnv('MySonar') {
+                    withSonarQubeEnv('mySonar') {
                         sh """
                             ${scannerHome}/bin/sonar-scanner \
                             -Dsonar.projectKey=basic-python-project \
