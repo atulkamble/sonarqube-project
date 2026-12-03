@@ -28,9 +28,8 @@ sonar-scanner -h
 sonar-scanner -v
 
 3. create project sonarqube-basic-project 
-4. create token and notedown it 
-
-sqp_3583b20d8c11acd28d6b7c7a8ca1c3d367e57c29
+4. Create a SonarQube token and store it as a Jenkins Secret text credential.
+   Do not commit the token to the repository.
 
 5. >> create local project on sonarqube server
 
@@ -43,8 +42,9 @@ git checkout test
 sonar-scanner \
   -Dsonar.projectKey=sonarqube-basic-project \
   -Dsonar.sources=. \
-  -Dsonar.host.url=http://3.81.167.42:9000 \
-  -Dsonar.login=sqp_3583b20d8c11acd28d6b7c7a8ca1c3d367e57c29
+  -Dsonar.host.url=http://3.81.167.42:9000
+
+# Provide SONAR_TOKEN through a secure environment or secret manager.
 
 7. // run pipeline with github
 
@@ -60,22 +60,22 @@ Name: mySonar
 Then separately configure the SonarQube server connection:
 Manage Jenkins → System → SonarQube installations
 
-Name: MySonar
+Name: mySonar
 Server URL: http://3.82.58.85:9000
-Server authentication token: >> Add Following Settings 
+Server authentication token: select the Jenkins credential
 
 Add Credentials → Select a type of credential
 
 Kind:        Secret text
 Scope:       Global
-Secret:      sqp_3583b20d8c11acd28d6b7c7a8ca1c3d367e57c29
+Secret:      SonarQube token (enter securely; do not commit)
 ID:          sonar-token
 Description: SonarQube Authentication Token
 
 
 def scannerHome = tool 'mySonar'
 
-withSonarQubeEnv('MySonar') {
+withSonarQubeEnv('mySonar') {
     sh """
         ${scannerHome}/bin/sonar-scanner \
         -Dsonar.projectKey=sonarqube-basic-project \
@@ -86,4 +86,9 @@ withSonarQubeEnv('MySonar') {
 
 
 ```
+
+The scanner tool (`Manage Jenkins → Tools`) and SonarQube server
+(`Manage Jenkins → System`) are separate installations. The Jenkinsfile uses
+`mySonar` for both, and each name must match its corresponding Jenkins entry
+exactly.
 
